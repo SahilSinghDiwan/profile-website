@@ -1,0 +1,34 @@
+{
+  "slug": "2026-12-02-llmops-bc53cf",
+  "title": "A self-healing test loop that only reports its final pass rate is grading its",
+  "date": "2026-12-02",
+  "pillar": "llmops",
+  "format": "proof-drop",
+  "body": "A self-healing test loop that only reports its final pass rate is grading its own homework. It retries until green, then shows you the green.\n\nSo I built heal-yield, a small measurement harness that keeps two numbers apart: first-pass yield (what the generated tests got right before any healing) and post-heal yield (what they got right after the loop fixed them). Every run gets logged. Including the bad ones — the artifacts are append-only, so a run that healed poorly can't quietly disappear from the record.\n\nThe gap between those two numbers is the thing worth watching. A big gap isn't the win it looks like; it means the first pass was weak and the heal is carrying the system. A healthy loop shows that gap shrinking over time, not a post-heal rate that always reads clean.\n\nEasy to fool yourself here. The post-heal rate is the one that feels good and the one that means the least on its own. First-pass yield is the honest one, because nothing gets to retry it.\n\nKeep the failures. A metric you can't embarrass yourself with isn't measuring anything.",
+  "hashtags": [
+    "#LLMOps",
+    "#Evals",
+    "#AIEngineering",
+    "#TestGeneration"
+  ],
+  "cardImage": "/writing/2026-12-02-llmops-bc53cf.png",
+  "linkedinUrl": "",
+  "longform": "## The number that always looks good\n\nA self-healing test loop works like this: generate tests, run them, and when one fails, hand the failure back to the model so it can repair the test. Then run it again, and keep going until it passes. At the end you get a pass rate, and it is nearly always high, because the loop is built to stop only once things are green.\n\nThat's why that number on its own tells you so little. The loop grades its own homework. It retries until it passes and then reports the pass. A run where the first pass was nearly perfect and a run where almost every test had to be rescued can end up with the same final number.\n\n## Keeping two numbers apart\n\nI built heal-yield as a small measurement harness to stop those two cases from looking the same. It records two numbers separately:\n\n- **First-pass yield:** the share of generated tests that were correct before any healing.\n- **Post-heal yield:** the share that were correct after the loop had repaired them.\n\nIt logs both on every run, including the bad runs. The run artifacts live in a separate repo, heal-yield-runs, and they are append-only. A run that healed poorly can't be overwritten or dropped later. Otherwise you get survivorship bias in the record, where you keep the runs you're proud of and the trend line looks better than the system really is.\n\n## Reading the gap\n\nThe gap between the two numbers is the signal. It's tempting to read a big gap as \"the healing works.\" I read it the other way: the first pass was weak, and the repair step is doing most of the work. That costs extra model calls, extra latency, and every repaired test is one the generator got wrong.\n\nA healthy loop shows that gap shrinking over time. Generation gets better, so there is less to heal. A loop whose post-heal rate always reads clean while the gap stays wide hasn't improved. It has just become good at covering its tracks.\n\nOther people have reached a similar conclusion about self-repair in general. Olausson et al. (ICLR 2024), in \"Is Self-Repair a Silver Bullet for Code Generation?\", found that once you count the cost of repair, the gains are often modest, vary a lot between subsets of the data, and sometimes aren't there at all. They suggest the bottleneck is the model's ability to give useful feedback on its own code. Huang et al. (ICLR 2024) found something similar for reasoning tasks: without external feedback, LLMs struggle to self-correct, and sometimes they get worse after trying. Neither paper is about test generation specifically. Both point the same way, though: a repair loop's final number reflects how much the loop retried as well as how good the model is.\n\nThe Codex paper (Chen et al., 2021) is a useful reference point. Their model solved 28.8% of HumanEval problems with a single sample and 70.2% with 100 samples per problem. Those are two different questions, and the paper reports them separately. Reporting only the 100-sample number would have made the model look far better than one call actually is. A post-heal rate is the same kind of number: it's what you get after many attempts.\n\n## Why first-pass is the honest one\n\nThe post-heal rate feels good and means the least on its own. It is the output of a process tuned to make it high. First-pass yield is harder to flatter, because nothing gets to retry it. The generator either produced a correct test or it didn't.\n\nI'm not saying post-heal yield is useless. It tells you what the whole system delivers. It just needs the first-pass number next to it to mean anything, and both need the bad runs left in.\n\n## Keep the failures\n\nThe append-only rule matters more than the arithmetic. Any metric gets quietly better if you're allowed to discard the runs that hurt it. Keep the bad runs and you have a record that can disagree with you.\n\nA metric you can't embarrass yourself with isn't measuring anything.",
+  "references": [
+    {
+      "title": "Olausson, Inala, Wang, Gao, Solar-Lezama — Is Self-Repair a Silver Bullet for Code Generation? (ICLR 2024)",
+      "url": "https://arxiv.org/abs/2306.09896",
+      "note": "Finds that, once repair cost is counted, self-repair gains are often modest, vary a lot and are sometimes absent; suggests the bottleneck is the model's feedback on its own code."
+    },
+    {
+      "title": "Huang et al. — Large Language Models Cannot Self-Correct Reasoning Yet (ICLR 2024)",
+      "url": "https://arxiv.org/abs/2310.01798",
+      "note": "Shows that LLMs struggle to self-correct without external feedback and sometimes do worse after trying; covers reasoning tasks, not code."
+    },
+    {
+      "title": "Chen et al. — Evaluating Large Language Models Trained on Code (arXiv 2021)",
+      "url": "https://arxiv.org/abs/2107.03374",
+      "note": "The Codex/HumanEval paper; reports single-sample (28.8%) and 100-sample (70.2%) success separately, which parallels first-pass vs post-heal yield."
+    }
+  ]
+}
