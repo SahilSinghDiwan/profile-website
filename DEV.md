@@ -34,6 +34,24 @@ API (Cloudflare Worker, Miniflare pool):
 docker compose run --rm api npm test
 ```
 
+The Worker tests use `@cloudflare/vitest-plugin` and never contact Cloudflare. `wrangler dev` does:
+the AI binding is remote, so the `api` container needs `CLOUDFLARE_API_TOKEN`, or run it with `--local`
+(everything except chat works).
+
+CI (`.github/workflows/ci.yml`) runs both test suites and the site build on every push to `main` or `dev`
+and on pull requests.
+
+## GitHub project list
+
+`vite build` fetches the public repo list anonymously. When that fails, it uses the committed copy in
+`src/data/github-repos.json`, which the dev server and tests always use. Refresh the copy with:
+
+```bash
+docker compose run --rm --no-deps web npm run repos:refresh
+```
+
+To hide a repo, add its name to `EXCLUDED` in `vite.github-repos.ts`, then refresh.
+
 ## Adding deps (host has no Node — always go through the container)
 
 ```bash

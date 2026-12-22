@@ -31,9 +31,9 @@ profile-website/
 │   ├── pages/               # Index, Projects, ProjectDetail, NotFound
 │   ├── components/          # ResumeChat (Portfolio Assistant), GitHubProjects,
 │   │                        # ProjectCarousel, PinnedProjects, TechFilter,
-│   │                        # ProjectAISummary, CommandPalette, DemoEmbed,
+│   │                        # CommandPalette, DemoEmbed,
 │   │                        # ResumeDownload, AnimatedSection,
-│   │                        # CardSkeleton, ChatSkeleton
+│   │                        # ChatSkeleton
 │   │   └── ui/              # shadcn primitives + Skeleton
 │   ├── data/                # projects/skills/experience/education/credentials/
 │   │                        # contacts/profile  (typed const exports)
@@ -65,8 +65,8 @@ profile-website/
 | Route | Component | Purpose |
 |---|---|---|
 | `/` | `pages/Index.tsx` | Landing page (hero, about, skills, projects, experience, education, contact). Section nav scrolls within this page. |
-| `/projects` | `pages/Projects.tsx` | Pinned projects + GitHub auto-feed + tech filter. |
-| `/projects/:slug` | `pages/ProjectDetail.tsx` | Per-project page with AI summary card and demo embed. |
+| `/projects` | `pages/Projects.tsx` | Pinned projects + GitHub list + tech filter. The list is fetched during `vite build` (`vite.github-repos.ts`); if GitHub cannot be reached, the build uses `src/data/github-repos.json`. |
+| `/projects/:slug` | `pages/ProjectDetail.tsx` | Per-project page with a fixed summary (`summary` in `src/data/projects.ts`) and demo embed. |
 | `/writing` | `pages/Writing.tsx` | Index of posts from `src/content/writing/*.json`. |
 | `/writing/:slug` | `pages/WritingDetail.tsx` | Single post. |
 | `/privacy` | `pages/Privacy.tsx` | Privacy notice. |
@@ -118,7 +118,7 @@ All content lives as typed const exports in `src/data/*.ts`. The worker has its 
 
 ### Projects
 
-Card shape: `{ title, description, technologies[], impact, category, slug, pinned?, demoUrl?, githubUrl? }`. Three projects are flagged `pinned: true` and surface in `PinnedProjects` on `/projects`.
+Card shape: `{ title, description, technologies[], impact, category, slug, summary, pinned?, demoUrl?, githubUrl? }`. Three projects are flagged `pinned: true` and surface in `PinnedProjects` on `/projects`.
 
 1. **Incident Resolution Assistant** — *GenAI / Microservices*. Python microservices + ServiceNow integration; scaled 20-user POC → 200+ SREs.
 2. **Real-Time Log Analysis Pipeline** — *Performance Optimization*. Apache Kafka + Elasticsearch; 90% RCA accuracy, 40–60% MTTR reduction.
