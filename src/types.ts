@@ -25,6 +25,7 @@ export interface Project {
   description: string;
   technologies: string[];
   impact: string;
+  summary: string; // fixed text based on the project and experience data; never model-generated
   category: string;
   slug: string;
   pinned?: boolean;

@@ -18,6 +18,13 @@ describe("R9 — Data integrity", () => {
     }
   });
 
+  it("every project has a fixed summary that does not speak in the first person", () => {
+    for (const p of projects) {
+      expect(p.summary.length).toBeGreaterThan(80);
+      expect(p.summary).not.toMatch(/\b(I|I'm|I've|my|me|we|our)\b/i);
+    }
+  });
+
   it("project slugs are unique", () => {
     const slugs = projects.map((p) => p.slug);
     expect(new Set(slugs).size).toBe(slugs.length);

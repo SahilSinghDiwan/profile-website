@@ -32,11 +32,6 @@ interface ChatRequest {
   turnstileToken: string;
 }
 
-export interface ProjectSummary {
-  summary: string;
-  generatedAt: string;
-}
-
 async function checkResponse(res: Response): Promise<void> {
   if (res.ok) return;
   if (res.status === 429) {
@@ -70,10 +65,4 @@ export async function* chat({ messages, turnstileToken }: ChatRequest): AsyncGen
   }
 }
 
-export async function projectSummary(slug: string): Promise<ProjectSummary> {
-  const res = await fetch(`${API_BASE}/api/projects/${encodeURIComponent(slug)}/summary`);
-  await checkResponse(res);
-  return res.json();
-}
-
-export const api = { chat, projectSummary };
+export const api = { chat };

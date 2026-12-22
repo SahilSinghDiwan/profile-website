@@ -1,3 +1,4 @@
+import { findProjectBySlug } from "../data/projects";
 import { describe, it, expect } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "../test/test-utils";
@@ -24,13 +25,14 @@ describe("routes", () => {
     expect(screen.getByRole("heading", { level: 1, name: /Projects/i })).toBeInTheDocument();
   });
 
-  it("/projects/incident-resolution-assistant renders project title", () => {
+  it("/projects/incident-resolution-assistant renders project title and its fixed summary", () => {
     renderWithProviders(<TestRoutes />, {
       initialEntries: ["/projects/incident-resolution-assistant"],
     });
     expect(
       screen.getByRole("heading", { level: 1, name: /Incident Resolution Assistant/i }),
     ).toBeInTheDocument();
+    expect(screen.getByText(findProjectBySlug("incident-resolution-assistant")!.summary)).toBeInTheDocument();
   });
 
   it("/projects/unknown-slug renders NotFound", () => {

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Seo } from "../lib/meta";
 import type { ReactNode } from "react";
 
-const UPDATED = "18 October 2026";
+const UPDATED = "22 December 2026";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="mb-10">
@@ -53,9 +53,8 @@ const Privacy = () => (
               request logs (such as IP address, user agent and requested URL) to run and secure its service.
             </li>
             <li>
-              <strong className="text-foreground">Your browser.</strong> The site saves your light or dark theme
-              and a cooldown timestamp for AI project summaries in your browser's local storage. Nothing in
-              local storage is sent to me.
+              <strong className="text-foreground">Your browser.</strong> The site saves your light or dark theme in
+              your browser's local storage. Nothing in local storage is sent to me.
             </li>
           </ul>
         </Section>

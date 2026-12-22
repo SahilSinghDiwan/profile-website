@@ -2,7 +2,6 @@ import { useParams, Link } from "react-router-dom";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { DemoEmbed } from "../components/DemoEmbed";
-import { ProjectAISummary } from "../components/ProjectAISummary";
 import { Seo } from "../lib/meta";
 import { findProjectBySlug } from "../data/projects";
 import NotFound from "./NotFound";
@@ -40,8 +39,8 @@ const ProjectDetail = () => {
           </section>
 
           <section className="mb-10">
-            <h2 className="text-xl font-semibold mb-3">AI summary</h2>
-            <ProjectAISummary slug={project.slug} />
+            <h2 className="text-xl font-semibold mb-3">Summary</h2>
+            <p className="leading-relaxed">{project.summary}</p>
           </section>
 
           <section className="mb-10">
