@@ -42,6 +42,13 @@ describe("build-time GitHub repo list", () => {
     ]);
   });
 
+  it("leaves the hidden repositories out of both the live and the committed list", () => {
+    const hidden = ["test", "ml_demo_project", "SahilSinghDiwan", "sticker-store-website"];
+    const live = toRepoList([raw(), ...hidden.map((name) => raw({ name }))]);
+    expect(live.map((r) => r.name)).toEqual(["Real_Repo"]);
+    expect(fallback.filter((r) => hidden.includes(r.name))).toEqual([]);
+  });
+
   it("drops links that are not http(s)", () => {
     expect(toRepoList([raw({ homepage: "javascript:alert(1)" })])[0].homepage).toBeNull();
     expect(() => toRepoList([raw({ html_url: "javascript:alert(1)" })])).toThrow();

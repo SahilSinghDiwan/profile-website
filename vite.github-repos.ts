@@ -10,7 +10,13 @@ const REPOS_URL = "https://api.github.com/users/SahilSinghDiwan/repos?sort=updat
 const TIMEOUT_MS = 10_000;
 
 /** Repos never listed on the site. Forks are always left out. */
-const EXCLUDED = new Set(["profile-website"]);
+const EXCLUDED = new Set([
+  "profile-website",
+  "test",
+  "ml_demo_project",
+  "SahilSinghDiwan",
+  "sticker-store-website",
+]);
 
 type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
