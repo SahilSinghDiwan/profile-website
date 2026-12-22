@@ -1,32 +1,19 @@
-# # Cloudflare Worker dev container — wrangler dev with hot reload
-# FROM node:20-alpine
-
-# WORKDIR /app
-
-# COPY api/package.json api/package-lock.json* ./
-# # RUN npm install --include=dev
-# RUN npm install --include=dev --legacy-peer-deps
-
-# EXPOSE 8787
-# CMD ["npm", "run", "dev"]
-
-
-FROM node:20-slim 
-# Using slim to ensure we have the necessary libs for workerd
+# Cloudflare Worker dev container: wrangler dev with hot reload.
+# Slim (Debian), because workerd needs glibc.
+FROM node:24-slim
 
 WORKDIR /app
 
-# Install system dependencies needed for workerd
-RUN apt-get update && apt-get install -y libc6 && rm -rf /var/lib/apt/lists/*
+# workerd refuses to start without system CA certificates, which slim images lack
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 
-COPY package.json package-lock.json* ./
+# Install from the Worker's own manifest; docker-compose mounts ./api over /app
+COPY api/package.json api/package-lock.json ./
+RUN npm ci
 
-# Force a clean install of the linux-64 binary
-RUN npm install --include=dev --legacy-peer-deps
-
-COPY . .
+COPY api/ .
 
 EXPOSE 8787
 
-# Use 0.0.0.0 to ensure the port is reachable outside the container
-CMD ["npx", "wrangler", "dev", "src/index.ts", "--ip", "0.0.0.0", "--port", "8787", "--persist"]
+# 0.0.0.0 inside the container only; docker-compose publishes the port on 127.0.0.1
+CMD ["npx", "wrangler", "dev", "--ip", "0.0.0.0", "--port", "8787"]
