@@ -1,10 +1,10 @@
-import { SELF, fetchMock, env } from "cloudflare:test";
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { SELF, env } from "cloudflare:test";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { mockFetch } from "./mock-fetch";
 
-beforeAll(() => {
-  fetchMock.activate();
-  fetchMock.disableNetConnect();
-});
+const REPOS = "GET https://api.github.com/users/SahilSinghDiwan/repos";
+
+afterEach(() => vi.restoreAllMocks());
 
 const sample = [
   {
@@ -49,10 +49,7 @@ beforeEach(async () => {
 
 describe("/api/github/repos", () => {
   it("returns normalized array, excludes forks and portfolio repo", async () => {
-    fetchMock
-      .get("https://api.github.com")
-      .intercept({ path: /\/users\/SahilSinghDiwan\/repos.*/, method: "GET" })
-      .reply(200, sample);
+    const upstream = mockFetch({ [REPOS]: [sample] });
 
     const res = await SELF.fetch("https://api.test/api/github/repos");
     expect(res.status).toBe(200);
@@ -60,31 +57,26 @@ describe("/api/github/repos", () => {
     expect(body).toHaveLength(1);
     expect(body[0].name).toBe("real-repo");
     expect(body[0].slug).toBe("real-repo");
+    expect(upstream.pending()).toBe(0);
   });
 
   it("second call within TTL is served from cache (no upstream fetch)", async () => {
-    fetchMock
-      .get("https://api.github.com")
-      .intercept({ path: /\/users\/SahilSinghDiwan\/repos.*/, method: "GET" })
-      .reply(200, sample);
+    const upstream = mockFetch({ [REPOS]: [sample] });
 
     await SELF.fetch("https://api.test/api/github/repos");
     const res2 = await SELF.fetch("https://api.test/api/github/repos");
     expect(res2.headers.get("X-Cache-Status")).toBe("hit");
-    fetchMock.assertNoPendingInterceptors();
+    expect(upstream.spy).toHaveBeenCalledTimes(1);
   });
 
   it("upstream fetch error returns 502 with stale cache fallback", async () => {
     // Prime cache with stale data
-    fetchMock
-      .get("https://api.github.com")
-      .intercept({ path: /\/users\/SahilSinghDiwan\/repos.*/, method: "GET" })
-      .reply(200, sample);
+    const upstream = mockFetch({ [REPOS]: [sample] });
 
     await SELF.fetch("https://api.test/api/github/repos");
 
-    // Disallow further upstream calls to simulate network failure
-    fetchMock.disableNetConnect();
+    // The single mocked reply is used up, so the next upstream call fails like a network error
+    expect(upstream.pending()).toBe(0);
 
     // Clear cache to expire it
     const list = await (env as any).CACHE.list();
@@ -99,14 +91,12 @@ describe("/api/github/repos", () => {
 
   it("upstream returns non-array (rate-limit) falls back to stale cache", async () => {
     // Prime cache with valid data
-    fetchMock
-      .get("https://api.github.com")
-      .intercept({ path: /\/users\/SahilSinghDiwan\/repos.*/, method: "GET" })
-      .reply(200, sample);
+    const upstream = mockFetch({ [REPOS]: [sample] });
 
     const res1 = await SELF.fetch("https://api.test/api/github/repos");
     expect(res1.status).toBe(200);
     const firstBody = (await res1.json()) as Array<{ name: string }>;
     expect(firstBody).toHaveLength(1);
+    expect(upstream.pending()).toBe(0);
   });
 });

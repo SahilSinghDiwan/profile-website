@@ -1,33 +1,27 @@
-import { fetchMock } from "cloudflare:test";
-import { describe, it, expect, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { verifyTurnstile } from "../src/lib/turnstile";
+import { mockFetch } from "./mock-fetch";
 
-beforeAll(() => {
-  fetchMock.activate();
-  fetchMock.disableNetConnect();
-});
-afterEach(() => fetchMock.assertNoPendingInterceptors());
+const VERIFY = "POST https://challenges.cloudflare.com/turnstile/v0/siteverify";
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("turnstile", () => {
   it("valid token returns ok", async () => {
-    fetchMock
-      .get("https://challenges.cloudflare.com")
-      .intercept({ path: "/turnstile/v0/siteverify", method: "POST" })
-      .reply(200, { success: true });
+    const upstream = mockFetch({ [VERIFY]: [{ success: true }] });
 
     const r = await verifyTurnstile("secret", "good-token");
     expect(r.ok).toBe(true);
+    expect(upstream.pending()).toBe(0);
   });
 
   it("invalid token returns ok=false with error codes", async () => {
-    fetchMock
-      .get("https://challenges.cloudflare.com")
-      .intercept({ path: "/turnstile/v0/siteverify", method: "POST" })
-      .reply(200, { success: false, "error-codes": ["invalid-input-response"] });
+    const upstream = mockFetch({ [VERIFY]: [{ success: false, "error-codes": ["invalid-input-response"] }] });
 
     const r = await verifyTurnstile("secret", "bad-token");
     expect(r.ok).toBe(false);
     expect(r.errorCodes).toContain("invalid-input-response");
+    expect(upstream.pending()).toBe(0);
   });
 
   it("missing secret throws helpful error", async () => {
