@@ -1,4 +1,4 @@
-import type { Repo } from "../lib/api";
+import type { Repo } from "../types";
 import { ExternalLink, Github } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 

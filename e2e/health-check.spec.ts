@@ -55,7 +55,7 @@ test.describe("Website Health Checks", () => {
   test("Projects page loads and displays GitHub projects", async ({ page }) => {
     await page.goto("/projects");
 
-    // Wait for projects to load (they come from /api/github/repos)
+    // The GitHub list is built into the site
     const projectCards = page.locator('[class*="card"], [class*="project"], article');
     await expect(projectCards.first()).toBeVisible({ timeout: 10000 });
 

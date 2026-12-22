@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:cov": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "repos:refresh": "node scripts/refresh-github-repos.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",

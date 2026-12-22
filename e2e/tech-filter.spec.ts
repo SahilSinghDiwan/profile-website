@@ -1,17 +1,6 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("TechFilter on /projects", () => {
-  test.beforeEach(async ({ page }) => {
-    // Mock GitHub repos to avoid external call
-    await page.route("**/api/github/repos", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify([]),
-      });
-    });
-  });
-
   test("tech filter chips render above the project grid", async ({ page }) => {
     await page.goto("/projects");
     // TechFilter renders badge-style chips with role="button"

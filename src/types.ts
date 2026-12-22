@@ -32,6 +32,18 @@ export interface Project {
   githubUrl?: string;
 }
 
+export interface Repo {
+  name: string;
+  slug: string;
+  description: string | null;
+  html_url: string;
+  language: string | null;
+  topics: string[];
+  stargazers_count: number;
+  updated_at: string;
+  homepage: string | null;
+}
+
 export interface ExperienceJob {
   role: string;
   company: string;

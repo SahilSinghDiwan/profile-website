@@ -32,18 +32,6 @@ interface ChatRequest {
   turnstileToken: string;
 }
 
-export interface Repo {
-  name: string;
-  slug: string;
-  description: string | null;
-  html_url: string;
-  language: string | null;
-  topics: string[];
-  stargazers_count: number;
-  updated_at: string;
-  homepage: string | null;
-}
-
 export interface ProjectSummary {
   summary: string;
   generatedAt: string;
@@ -82,16 +70,10 @@ export async function* chat({ messages, turnstileToken }: ChatRequest): AsyncGen
   }
 }
 
-export async function listRepos(): Promise<Repo[]> {
-  const res = await fetch(`${API_BASE}/api/github/repos`);
-  await checkResponse(res);
-  return res.json();
-}
-
 export async function projectSummary(slug: string): Promise<ProjectSummary> {
   const res = await fetch(`${API_BASE}/api/projects/${encodeURIComponent(slug)}/summary`);
   await checkResponse(res);
   return res.json();
 }
 
-export const api = { chat, listRepos, projectSummary };
+export const api = { chat, projectSummary };

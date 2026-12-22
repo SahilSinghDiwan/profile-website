@@ -3,13 +3,14 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import { fileURLToPath } from "url";
+import { githubRepos } from "./vite.github-repos";
 import { siteMeta } from "./vite.site-meta";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
-  plugins: [react(), siteMeta()],
+  plugins: [react(), siteMeta(), githubRepos()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
