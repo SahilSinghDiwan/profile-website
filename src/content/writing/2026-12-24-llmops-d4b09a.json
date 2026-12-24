@@ -1,0 +1,39 @@
+{
+  "slug": "2026-12-24-llmops-d4b09a",
+  "title": "The runs worth keeping from a self-healing test loop are the ones where the",
+  "date": "2026-12-24",
+  "pillar": "llmops",
+  "format": "proof-drop",
+  "body": "The runs worth keeping from a self-healing test loop are the ones where the healing didn't work.\n\nA self-heal loop is seductive: a test fails, the model rewrites it, the suite goes green. Look only at that final green and you've learned nothing. You can't tell if healing fixed a real break, papered over one, or churned tests that were already fine.\n\nSo I built heal-yield, a small harness that records two numbers per run: first-pass yield before any healing, and post-heal yield after. The point isn't the checkmark. It's the delta: how much the heal step actually added.\n\nThe part I'm deliberate about: it keeps the bad runs. Append-only artifacts, every run, including the ones where healing did nothing or made things worse. A loop that only logs its wins can't be measured, and one you can't measure you can't trust.\n\nMeasure the delta, not the final state. And keep the failures. They're the evidence the loop works at all.",
+  "hashtags": [
+    "#LLMOps",
+    "#Evals",
+    "#TestAutomation",
+    "#AIEngineering"
+  ],
+  "cardImage": "/writing/2026-12-24-llmops-d4b09a.png",
+  "linkedinUrl": "",
+  "longform": "## A green suite hides its own history\n\nA self-healing test loop has an appealing shape. A test fails, the model rewrites it, the suite goes green.\n\nThe trouble is that green is only the final state. The same green covers a loop that fixed a real break, one that papered over a break, and one that churned tests that were already fine. If the final state is all you look at, those three runs are identical.\n\nThe papering-over case is easy to picture. The FlakyGuard paper (Li et al., ASE 2025) walks through an example where a model, asked to fix a flaky test without seeing the production code, settles on relaxing a mock expectation. The flakiness goes away. As the authors point out, the test is also weaker, because it now allows the mocked call to be skipped, which is the very bug it should catch. The suite would show you a pass.\n\n## Two numbers instead of one\n\nSo I built heal-yield, a small measurement harness for self-healing test loops. It records two numbers per run:\n\n- **First-pass yield:** where things stood before any healing.\n- **Post-heal yield:** where they stood after.\n\nThe number I care about is the delta between them. A high post-heal yield sounds good until you see that first-pass yield was nearly as high. Then the heal step did very little, and the credit belongs to whatever produced the tests in the first place.\n\nResearch on code repair makes a related argument. Olausson et al. (ICLR 2024) asked whether self-repair helps code generation once you count its cost. Their baseline was not \"no repair, one attempt\". It was drawing more independent samples from the same model for an equivalent budget. Measured that way, they found the gains were often modest, varied a lot between subsets of the data, and were sometimes absent.\n\nTheir comparison is stricter than a before-and-after delta, and it answers a different question. The delta tells you what the heal step added. It doesn't tell you whether the same compute would have done more elsewhere. But both start from the same place: a repair loop needs a baseline before its result means anything.\n\n## Keeping the bad runs\n\nThe part I'm deliberate about is retention. The artifacts are append-only and cover every run, including the ones where healing did nothing or made things worse. They live in their own public repo, heal-yield-runs.\n\n\"Made things worse\" is not a theoretical category. Huang et al. (ICLR 2024) studied models correcting their own reasoning without external feedback, and reported that performance sometimes degraded after the correction. A test loop does have external feedback, in the form of the test result, so the finding doesn't transfer directly. It is still a good reason not to assume that a second pass can only help.\n\nIf a loop logs only its wins, the average is decided before you compute it. Append-only is a dull design choice that removes the temptation: a bad run stays in the record next to the good ones.\n\n## What the delta can't tell you\n\nA positive delta says more tests pass after healing than before. By itself, it doesn't say the repairs were right. The weakened mock above would count as an improvement.\n\nNor does a single pass settle much when a test fails only some of the time. Atlow et al. (arXiv, 2026) describe a production system for repairing failing CI tests, and they call one pass after a fix weak evidence for an intermittent test. Their rule sets the number of clean runs required from how often the error occurred before the fix. In their worked example, a test that had failed 2 times in 13 needs 18 passes.\n\nThat is why I treat the delta as the start of the inspection. It tells you whether the heal step moved anything. The kept runs give you somewhere to look when it didn't, or when it moved the wrong way.\n\nMeasure the delta, not the final state. And keep the failures. They're the evidence the loop works at all.",
+  "references": [
+    {
+      "title": "Olausson, Inala, Wang, Gao, Solar-Lezama — Is Self-Repair a Silver Bullet for Code Generation? (ICLR 2024)",
+      "url": "https://arxiv.org/abs/2306.09896",
+      "note": "Compares self-repair with drawing more samples at an equivalent budget; finds gains are often modest and sometimes absent."
+    },
+    {
+      "title": "Huang, Chen, Mishra, Zheng, Yu, Song, Zhou — Large Language Models Cannot Self-Correct Reasoning Yet (ICLR 2024)",
+      "url": "https://arxiv.org/abs/2310.01798",
+      "note": "Shows that self-correction without external feedback struggles on reasoning tasks and can degrade performance."
+    },
+    {
+      "title": "Li, Behrang, Shi, Liu — FlakyGuard: Automatically Fixing Flaky Tests at Industry Scale (ASE 2025)",
+      "url": "https://arxiv.org/abs/2511.14002",
+      "note": "Includes a worked example of a model removing flakiness by weakening the test when it lacks production-code context."
+    },
+    {
+      "title": "Atlow, Gruenbaum, Itzahary, Atlow, Natanzon — Automated Diagnosis and Repair of Failing Tests in Continuous Integration: A Production System (arXiv 2026)",
+      "url": "https://arxiv.org/abs/2612.14604",
+      "note": "Preprint on a production test-repair system; explains why one pass is weak evidence for an intermittent test and gives a statistical confirmation rule."
+    }
+  ]
+}
